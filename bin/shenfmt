@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# shenfmt launcher. Runs the concatenated Shen program via the custom S41 `shen`
+# image (its toplevel loads the file quietly; see host/host.lsp).
+set -euo pipefail
+
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+DIST="$HERE/dist/shenfmt.shen"
+
+# Find the Shen image: prefer one on PATH (devShell / direnv), else a local
+# `nix build` result, else point the user at how to get one.
+if command -v shen >/dev/null 2>&1; then
+  SHEN=shen
+elif [ -x "$HERE/result/bin/shen" ]; then
+  SHEN="$HERE/result/bin/shen"
+else
+  echo "shenfmt: no 'shen' runtime found. Enter the devShell ('nix develop' or" >&2
+  echo "        'direnv allow'), or run 'nix build .#shen-shenfmt' once." >&2
+  exit 127
+fi
+
+# Build the concatenated program on first use / when sources change.
+if [ ! -f "$DIST" ] || [ -n "$(find "$HERE/host" "$HERE/src" -name '*.shen' -newer "$DIST" 2>/dev/null)" ]; then
+  make -C "$HERE" build >/dev/null
+fi
+
+exec "$SHEN" "$DIST" "$@"

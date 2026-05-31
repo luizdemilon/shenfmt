@@ -1,0 +1,11 @@
+host/host.shen
+src/util.shen
+src/lex.shen
+src/parse.shen
+src/config.shen
+src/doc.shen
+src/format.shen
+src/highlight.shen
+src/survey.shen
+src/cli.shen
+src/entry.shen
